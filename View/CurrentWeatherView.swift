@@ -11,15 +11,25 @@ import SwiftData
 
 struct CurrentWeatherView: View {
     @EnvironmentObject var vm: MainAppViewModel
-
+    
     var body: some View {
         VStack{
-            Text("Image shows the information to be presented in this view")
-            Spacer()
-            Image("now")
-                .resizable()
-
-            Spacer()
+            //            Text("Image shows the information to be presented in this view")
+            if let weather = vm.currentWeather{
+                Text("Location: "+vm.activePlaceName)
+                    .font(.title)
+                Text("Weather: "+weather.description)
+                    .font(.callout)
+            }else{
+                Text("No Data")
+            }
+            
+//            Spacer()
+//            Image("now")
+//                .resizable()
+//            
+//            Spacer()
+            
         }
         .frame(height: 600)
     }
