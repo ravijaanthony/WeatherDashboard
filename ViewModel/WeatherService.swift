@@ -9,10 +9,7 @@ import Foundation
 
 @MainActor
 final class WeatherService {
-    //    let stringURL: String ="https://api.openweathermap.org/data/3.0/onecall"
     private let apiKey = "b1b15e88fa797225412429c1c50c122a1"
-    
-    //"https://api.openweathermap.org/data/3.0/onecall?lat=33.44&lon=-94.04&appid=\(apiKey)"
     
     func fetchWeather(lat: Double, lon: Double) async throws -> WeatherResponse
     {

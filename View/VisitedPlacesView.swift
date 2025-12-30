@@ -17,11 +17,36 @@ struct VisitedPlacesView: View {
 
     var body: some View {
         VStack{
-            Text("Image shows the information to be presented in this view")
-            Spacer()
-            Image("places")
-                .resizable()
-
+//            Text("Image shows the information to be presented in this view")
+            Text("Visited Places")
+                .font(.largeTitle)
+                .bold()
+            
+            List{
+                ForEach(vm.visited,id:\.self){ visitedPlaces in
+                    VStack{
+                        Text(visitedPlaces.name)
+                            .bold()
+                            .font(.title2)
+                            
+                        VStack{
+                            HStack{
+                                Text("Lat: \(visitedPlaces.latitude)")
+                                Text("Lon: \(visitedPlaces.longitude)")
+                            }
+                            HStack{
+                                Text("\(visitedPlaces.lastUsedAt)")
+                            }
+                        }
+                    }
+                }
+            }
+            
+            
+//                        Spacer()
+//                        Image("places")
+//                            .resizable()
+            
             Spacer()
         }
         .frame(height: 600)

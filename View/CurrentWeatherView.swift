@@ -14,24 +14,38 @@ struct CurrentWeatherView: View {
     
     var body: some View {
         VStack{
-            //            Text("Image shows the information to be presented in this view")
+            //Text("Image shows the information to be presented in this view")
+            
             if let weather = vm.currentWeather{
-                Text("Location: "+vm.activePlaceName)
-                    .font(.title)
-                Text("Weather: "+weather.description)
+                HStack{
+                    Text(vm.activePlaceName)
+                        .font(.title)
+                    Spacer()
+                    Text("Test")
+                }
+                Text(weather.main)
+                
+                VStack{
+                    let weatherIcon = weather.icon
+                    AsyncImage(url: URL(string: "https://openweathermap.org/img/wn/\(weatherIcon)@2x.png"))
+                }
+                
+                Text(weather.description)
                     .font(.callout)
             }else{
                 Text("No Data")
             }
+             
+            /*
+            Spacer()
+            Image("now")
+                .resizable()
             
-//            Spacer()
-//            Image("now")
-//                .resizable()
-//            
-//            Spacer()
+            Spacer()*/
             
         }
         .frame(height: 600)
+        .padding(20)
     }
 }
 

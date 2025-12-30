@@ -29,7 +29,7 @@ final class LocationManager {
             let lon = location.coordinate.longitude
             let lat = location.coordinate.latitude
             let name = placemark.name ?? "Unknown Location"
-            print("Found location: (name):\(name), (lat):\(lat), (lon):\(lon)")
+//            print("Found location: (name):\(name), (lat):\(lat), (lon):\(lon)")
             
             return (name, lat, lon)
         }catch {

@@ -75,7 +75,7 @@ final class MainAppViewModel: ObservableObject {
         }
     }
     
-     
+    
     func loadDefaultLocation() async {
         // Attempts to select and load the hardcoded default location name.
         // If an error occurs during selection, sets an app error.
@@ -93,19 +93,31 @@ final class MainAppViewModel: ObservableObject {
     /// Validate weather before saving a new place; create POI children once.
     func loadLocation(byName: String) async throws {
         // Sets loading state, then attempts to load data for the given place name.
-//        isLoading=true
+        isLoading = true
         // 1. Checks if the place is already in `visited` and, if so, loads all data for the existing `Place` object, updates its `lastUsedAt`, and saves the context.
-        isLoading=false
-        let(placeName,lat,lon)=try await locationManager.geocodeAddress(byName)
+        defer{ isLoading = false }
+        
+        let(placeName,lat,lon) = try await locationManager.geocodeAddress(byName)
         // 2. Otherwise, geocodes the fresh place name using `locationManager`.
         
         // 3. Fetches weather data using `weatherService` as a fail-fast check.
         let weatherData = try await weatherService.fetchWeather(lat: lat, lon: lon)
         // 4. Finds Points of Interest (POIs) using `locationManager`, converts them to `AnnotationModel`s, and associates them with the new `Place`.
         // 5. Inserts the new `Place` into the `visited` array and saves the context.
+        let newPlace = Place(name: placeName, latitude: lat, longitude: lon)
+        context.insert(newPlace)
+        
+        do{
+            try context.save()
+            visited.append(newPlace)
+        }catch{
+            print("Error: \(error)")
+        }
+        
         // 6. Updates UI by setting `pois`, `activePlaceName`, and focusing the map.
-        self.currentWeather=weatherData.current.weather.first
-        self.activePlaceName=placeName
+        self.currentWeather = weatherData.current.weather.first
+        self.forecast = weatherData.daily.flatMap{ $0.weather }
+        self.activePlaceName = placeName
         // 7. If any step fails, logs the error and reverts to the default location with an alert.
     }
     
@@ -125,7 +137,22 @@ final class MainAppViewModel: ObservableObject {
     
     private func loadAll(for place: Place) async throws {
         // Sets `activePlaceName` and prints a loading message.
+        self.activePlaceName = place.name
+        
+        // Update time of accessing the location
+        place.lastUsedAt = Date()
+        try? context.save()
+        
+        // Update UI to show the last entry first
+        if let indexUpdate = visited.firstIndex(of: place), indexUpdate != 0 {
+            visited.remove(at: indexUpdate)
+            visited.insert(place, at: 0)
+        }
+        
         // Always refreshes weather data from the API.
+        let weatherData = try await weatherService.fetchWeather(lat: place.latitude, lon: place.longitude)
+        self.currentWeather = weatherData.current.weather.first
+
         // Checks if the `Place` object has existing annotations (POIs).
         // If annotations are empty, fetches new POIs via `MKLocalSearch`, converts them to `AnnotationModel`s, adds them to the `Place`, saves the context, and sets `self.pois`.
         // If annotations exist, uses the cached list for `self.pois`.
