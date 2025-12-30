@@ -18,16 +18,25 @@ import Charts   // Include if you plan to show a chart later
 /// Add more cases or adjust logic as needed.
 enum TempCategory: String, CaseIterable {
     case cold = "Cold"   // Example category
-
+    case cool = "Cool"
+    case warm = "Warm"
+    case hot = "Hot"
+    
     /// Choose a color to represent this category.
     var color: Color {
         switch self {
         case .cold:
             return .blue
             // TODO: add more cases (e.g., .cool, .warm, .hot) with colors as needed
+        case .cool:
+            return .cyan
+        case .warm:
+            return .orange
+        case .hot:
+            return .red
         }
     }
-
+    
     /// Convert a Celsius temperature into a category.
     static func from(tempC: Double) -> TempCategory {
         if tempC <= 0 {
@@ -53,36 +62,36 @@ private struct TempData: Identifiable {
 /// what the final view will look like. Replace the image once real data and charts are added.
 struct ForecastView: View {
     @EnvironmentObject var vm: MainAppViewModel
-
+    
     /// Converts forecast data into chart-friendly entries.
     private var chartData: [TempData] {
         vm.forecast.flatMap { day in
             [
                 // These are hard-wired data, real data will come from weather data fetched by your api
-
-                    TempData(
-                        time: Date(),
-                        type: "High",
-                        value: 24.5,
-                        category: .from(tempC: 24.5)
-                    ),
-                    TempData(
-                        time: Calendar.current.date(byAdding: .day, value: 1, to: Date())!,
-                        type: "High",
-                        value: 19.0,
-                        category: .from(tempC: 19.0)
-                    ),
-                    TempData(
-                        time: Calendar.current.date(byAdding: .day, value: 2, to: Date())!,
-                        type: "High",
-                        value: 5.5,
-                        category: .from(tempC: 5.5)
-                    )
+                
+                TempData(
+                    time: Date(),
+                    type: "High",
+                    value: 24.5,
+                    category: .from(tempC: 24.5)
+                ),
+                TempData(
+                    time: Calendar.current.date(byAdding: .day, value: 1, to: Date())!,
+                    type: "High",
+                    value: 19.0,
+                    category: .from(tempC: 19.0)
+                ),
+                TempData(
+                    time: Calendar.current.date(byAdding: .day, value: 2, to: Date())!,
+                    type: "High",
+                    value: 5.5,
+                    category: .from(tempC: 5.5)
+                )
                 // TODO: add a "Low" entry or other data points if needed
             ]
         }
     }
-
+    
     var body: some View {
         VStack {
             // MARK: - Header Text
@@ -90,9 +99,9 @@ struct ForecastView: View {
                 .font(.headline)
                 .multilineTextAlignment(.center)
                 .padding(.top)
-
+            
             Spacer()
-
+            
             // MARK: - Placeholder Image
             // Replace "forecast" with the name of your image asset.
             // You can add your actual design or a wireframe image in Assets.xcassets.
@@ -103,7 +112,7 @@ struct ForecastView: View {
                 .cornerRadius(12)
                 .shadow(radius: 5)
                 .padding()
-
+            
             Spacer()
         }
         .frame(height: 600)

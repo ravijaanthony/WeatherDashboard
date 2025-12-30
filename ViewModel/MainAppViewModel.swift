@@ -74,13 +74,15 @@ final class MainAppViewModel: ObservableObject {
             }
         }
     }
+    
+     
     func loadDefaultLocation() async {
         // Attempts to select and load the hardcoded default location name.
         // If an error occurs during selection, sets an app error.
         do{
-            try await loadLocation(byName: "London")
+            try await loadLocation(byName: defaultPlaceName)
         }catch{
-            print("Error fetching weather for default location")
+            print("Error: \(error)")
         }
     }
     
@@ -91,7 +93,7 @@ final class MainAppViewModel: ObservableObject {
     /// Validate weather before saving a new place; create POI children once.
     func loadLocation(byName: String) async throws {
         // Sets loading state, then attempts to load data for the given place name.
-        isLoading=true
+//        isLoading=true
         // 1. Checks if the place is already in `visited` and, if so, loads all data for the existing `Place` object, updates its `lastUsedAt`, and saves the context.
         isLoading=false
         let(placeName,lat,lon)=try await locationManager.geocodeAddress(byName)

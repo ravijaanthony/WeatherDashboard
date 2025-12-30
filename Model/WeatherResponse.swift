@@ -37,7 +37,8 @@ struct Current: Codable {
     let temp, feelsLike: Double
     let pressure, humidity: Int
     let dewPoint: Double
-    let uvi, clouds, visibility: Int
+    let clouds, visibility: Int
+    let uvi: Double // changed due to a big. uvi->0.4 for London
     let windSpeed: Double
     let windDeg: Int
     let weather: [Weather]
