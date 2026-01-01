@@ -14,7 +14,7 @@ final class WeatherService {
     func fetchWeather(lat: Double, lon: Double) async throws -> WeatherResponse
     {
         // Constructs a URL for the OpenWeatherMap OneCall API using the provided coordinates and API key.
-        let stringURL: String = "https://api.openweathermap.org/data/3.0/onecall?lat=\(lat)&lon=\(lon)&appid=\(apiKey)"
+        let stringURL: String = "https://api.openweathermap.org/data/3.0/onecall?lat=\(lat)&lon=\(lon)&units=metric&appid=\(apiKey)"
         
         
         guard let url = URL(string: stringURL) else {
@@ -56,10 +56,5 @@ final class WeatherService {
         } catch let error as URLError {
             throw WeatherMapError.networkError(error)
         }
-        
-        // DUMMY RETURN TO SATISFY COMPILER - you will have your own when the coding is done
-        //        preconditionFailure(
-        //            "Stubbed function not implemented. Requires a WeatherResponse return."
-        //        )
     }
 }

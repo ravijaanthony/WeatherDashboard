@@ -13,7 +13,7 @@ import MapKit
 final class MainAppViewModel: ObservableObject {
     @Published var query = ""
     @Published var currentWeather: Weather?
-    @Published var forecast: [Weather] = []
+    @Published var forecast: [Daily] = []
     @Published var pois: [AnnotationModel] = []
     @Published var mapRegion = MKCoordinateRegion()
     @Published var visited: [Place] = []
@@ -39,10 +39,15 @@ final class MainAppViewModel: ObservableObject {
         self.context = context
         
         // Corrected FetchDescriptor to include sorting by 'lastUsedAt' in reverse order.
-        if let results = try? context.fetch(
-            FetchDescriptor<Place>(sortBy: [SortDescriptor(\Place.lastUsedAt, order: .reverse)])
-        ) {
-            self.visited = results
+        let descriptor = FetchDescriptor<Place>(sortBy: [SortDescriptor(\.lastUsedAt, order: .reverse)])
+        
+        do{
+            // fetch data and assign to visited array
+            let result = try context.fetch(descriptor)
+            self.visited = result
+        }catch{
+            print("Failed to fetch place: \(error)")
+            self.visited = [] // for safty
         }
         
         // First launch: no data → perform full London setup
@@ -116,7 +121,7 @@ final class MainAppViewModel: ObservableObject {
         
         // 6. Updates UI by setting `pois`, `activePlaceName`, and focusing the map.
         self.currentWeather = weatherData.current.weather.first
-        self.forecast = weatherData.daily.flatMap{ $0.weather }
+        self.forecast = weatherData.daily/*.flatMap{ $0.weather }*/
         self.activePlaceName = placeName
         // 7. If any step fails, logs the error and reverts to the default location with an alert.
     }

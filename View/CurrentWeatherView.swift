@@ -16,7 +16,9 @@ struct CurrentWeatherView: View {
         VStack{
             //Text("Image shows the information to be presented in this view")
             
-            if let weather = vm.currentWeather{
+            if vm.isLoading{}
+            
+            else if let weather = vm.currentWeather{
                 HStack{
                     Text(vm.activePlaceName)
                         .font(.title)

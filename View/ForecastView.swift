@@ -66,26 +66,19 @@ struct ForecastView: View {
     /// Converts forecast data into chart-friendly entries.
     private var chartData: [TempData] {
         vm.forecast.flatMap { day in
-            [
-                // These are hard-wired data, real data will come from weather data fetched by your api
-                
+            let date = Date(timeIntervalSince1970: TimeInterval(day.dt))
+          return  [
                 TempData(
-                    time: Date(),
+                    time: date,
                     type: "High",
-                    value: 24.5,
-                    category: .from(tempC: 24.5)
+                    value: day.temp.max,
+                    category: .from(tempC:day.temp.max)
                 ),
                 TempData(
-                    time: Calendar.current.date(byAdding: .day, value: 1, to: Date())!,
-                    type: "High",
-                    value: 19.0,
-                    category: .from(tempC: 19.0)
-                ),
-                TempData(
-                    time: Calendar.current.date(byAdding: .day, value: 2, to: Date())!,
-                    type: "High",
-                    value: 5.5,
-                    category: .from(tempC: 5.5)
+                    time: date,
+                    type: "Low",
+                    value: day.temp.min,
+                    category: .from(tempC: day.temp.min)
                 )
                 // TODO: add a "Low" entry or other data points if needed
             ]
@@ -93,26 +86,102 @@ struct ForecastView: View {
     }
     
     var body: some View {
-        VStack {
+        VStack(alignment: .leading) {
             // MARK: - Header Text
-            Text("Image shows the information to be presented in this view")
-                .font(.headline)
-                .multilineTextAlignment(.center)
-                .padding(.top)
-            
-            Spacer()
+            //            Text("Image shows the information to be presented in this view")
+            //                .font(.headline)
+            //                .multilineTextAlignment(.center)
+            //                .padding(.top)
+            //
+            //            Spacer()
             
             // MARK: - Placeholder Image
             // Replace "forecast" with the name of your image asset.
             // You can add your actual design or a wireframe image in Assets.xcassets.
-            Image("forecast")
-                .resizable()
-                .scaledToFit()
-                .frame(maxWidth: .infinity)
-                .cornerRadius(12)
-                .shadow(radius: 5)
-                .padding()
+            //            Image("forecast")
+            //                .resizable()
+            //                .scaledToFit()
+            //                .frame(maxWidth: .infinity)
+            //                .cornerRadius(12)
+            //                .shadow(radius: 5)
+            //                .padding()
             
+            Text("\(vm.forecast.capacity) Day Forecast - \(vm.activePlaceName)")
+                .font(.headline)
+            Text("Daily Highs and Lows (°C)")
+                .font(.subheadline)
+            
+            
+            if vm.forecast.isEmpty {
+                Text("No forecast data available.")
+            }  else{
+                ScrollView{
+                    VStack(){
+                        Chart(chartData){data in
+                            BarMark(x: .value("Day", data.time,unit:.weekday),
+                                    y: .value("Temperature", data.value)
+                                    
+                            )
+                            .position(by: .value("Type", data.type))
+                            .foregroundStyle(by: .value("Type", data.type))
+                            .cornerRadius(5) // Adds the rounded look from the screenshot
+                            
+                        }
+                        .chartForegroundStyleScale([
+                            "Low":Color.blue,
+                            "High":Color.orange
+                        ])
+                        .chartYAxis{AxisMarks(position: .trailing)}
+                        .chartXAxis {
+                            AxisMarks(values: .stride(by: .day)){value in
+                                AxisValueLabel(format:.dateTime.weekday())
+                                
+                            }
+                        }
+                        .frame(height: 200)
+                    }
+                    .padding()
+                    
+                    VStack( spacing: 16){
+                        ForEach(vm.forecast,id: \.dt){day in
+                            
+                            HStack{
+                                VStack(alignment: .leading){
+                                    
+                                    let dateTime = DateFormatterUtils.formattedDateWithWeekdayAndDay(from: TimeInterval(day.dt))
+                                    
+                                    Text(dateTime)
+                                        .bold()
+                                        .font(.title3)
+                                    
+//                                    let dateByWeek = dateTime.split(separator: " ")
+//                                    Text("\(dateByWeek[0])")
+                                    
+                                    HStack{
+                                        let lowTemp = Int(day.temp.min)
+                                        let highTemp = Int(day.temp.max)
+                                        
+                                        Text("Low: \(lowTemp)°C")
+                                            .font(.callout)
+                                        
+                                        Text("High: \(highTemp)°C")
+                                            .font(.callout)
+                                        
+                                        //chartData.insert(TempData(time: <#T##Date#>, type: <#T##String#>, value: <#T##Double#>, category: <#T##TempCategory#>), at: 0)
+                                    }
+                                }
+                            }
+                            
+                        }
+                        
+                        
+                        //Text(vm.forecast)
+                        //Text(vm.currentWeather!.description)
+                    }
+                    .frame(maxWidth: .infinity,alignment:.leading)
+                    
+                }
+            }
             Spacer()
         }
         .frame(height: 600)
