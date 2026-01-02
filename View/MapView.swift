@@ -74,20 +74,38 @@ struct MapView: View {
             }
             .frame(height:500)
             
-            VStack {
-                ForEach(vm.pois, id: \.self) { v in
-                    Text(v.name)
-                    Text("Lat: \(v.latitude) Lon:\(v.longitude)")
-                    Spacer()
-                }
-                
+            HStack{
+                Text("Top \(vm.pois.count) Tourist Attractions in \(vm.activePlaceName)")
+                    .multilineTextAlignment(.center)
             }
-            Spacer()
-            //            Image("map")
-            //                .resizable()
+            .foregroundStyle(.white)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity) // stretch edge to edge
+            .padding(.vertical, 12)
+            .background(Color.teal)
+            .font(.callout.bold())
+            
+            VStack{
+                List(vm.pois, id: \.self) { v in
+                    HStack{
+                        Image(systemName: "mappin.circle")
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .foregroundStyle(.white)
+                            .frame(width: 20, height: 20)
+                            .background(.red.gradient, in: .circle)
+                        
+                        Text(v.name)
+                    }
+                }
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                //            Image("map")
+                //                .resizable()
+            }
+            .frame(height: 500)
         }
         .frame(height: 600)
-        
     }
     
     // open in a web page
@@ -128,8 +146,6 @@ struct MapView: View {
         let minLon = coord.map(\.longitude).min() ?? 0
         let maxLon = coord.map(\.longitude).max() ?? 0
         
-        
-        
         let center = CLLocationCoordinate2D(
             latitude: (minLat + maxLat) / 2,
             longitude: (minLon + maxLon) / 2
@@ -146,13 +162,11 @@ struct MapView: View {
         
         return MKCoordinateRegion(center: center, span: span)
     }
-    
-    
 }
 
-//
-//#Preview {
-//    let vm = MainAppViewModel(context: ModelContext(ModelContainer.preview))
-//    MapView()
-//        .environmentObject(vm)
-//}
+
+#Preview {
+    let vm = MainAppViewModel(context: ModelContext(ModelContainer.preview))
+    MapView()
+        .environmentObject(vm)
+}
