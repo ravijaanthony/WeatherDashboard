@@ -12,12 +12,12 @@ import SwiftData
 struct VisitedPlacesView: View {
     @EnvironmentObject var vm: MainAppViewModel
     @Environment(\.modelContext) private var context // Not used in body, but kept for completeness
-
+    
     // MARK:  add local variables for this view
-
+    
     var body: some View {
         VStack{
-//            Text("Image shows the information to be presented in this view")
+            //            Text("Image shows the information to be presented in this view")
             Text("Visited Places")
                 .font(.largeTitle)
                 .bold()
@@ -28,7 +28,7 @@ struct VisitedPlacesView: View {
                         Text(visitedPlaces.name)
                             .bold()
                             .font(.title2)
-                            
+                        
                         VStack{
                             HStack{
                                 Text("Lat: \(visitedPlaces.latitude)")
@@ -40,12 +40,19 @@ struct VisitedPlacesView: View {
                         }
                     }
                 }
+                .onDelete{indexSet in
+                    indexSet.forEach{ value in
+                        let deleteData = vm.visited[value]
+                        vm.delete(place: deleteData)
+                    }
+                    
+                }
             }
             
             
-//                        Spacer()
-//                        Image("places")
-//                            .resizable()
+            //                        Spacer()
+            //                        Image("places")
+            //                            .resizable()
             
             Spacer()
         }
