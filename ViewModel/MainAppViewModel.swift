@@ -5,9 +5,9 @@
 //  Created by girish lukka on 18/10/2025.
 //
 
-import SwiftUI
-import SwiftData
 import MapKit
+import SwiftData
+import SwiftUI
 
 @MainActor
 final class MainAppViewModel: ObservableObject {
@@ -39,15 +39,17 @@ final class MainAppViewModel: ObservableObject {
         self.context = context
         
         // Corrected FetchDescriptor to include sorting by 'lastUsedAt' in reverse order.
-        let descriptor = FetchDescriptor<Place>(sortBy: [SortDescriptor(\.lastUsedAt, order: .reverse)])
+        let descriptor = FetchDescriptor<Place>(sortBy: [
+            SortDescriptor(\.lastUsedAt, order: .reverse)
+        ])
         
-        do{
+        do {
             // fetch data and assign to visited array
             let result = try context.fetch(descriptor)
             self.visited = result
-        }catch{
+        } catch {
             print("Failed to fetch place: \(error)")
-            self.visited = [] // for safty
+            self.visited = []  // for safty
         }
         
         // First launch: no data → perform full London setup
@@ -80,13 +82,12 @@ final class MainAppViewModel: ObservableObject {
         }
     }
     
-    
     func loadDefaultLocation() async {
         // Attempts to select and load the hardcoded default location name.
         // If an error occurs during selection, sets an app error.
-        do{
+        do {
             try await loadLocation(byName: defaultPlaceName)
-        }catch{
+        } catch {
             print("Error: \(error)")
         }
     }
@@ -99,37 +100,64 @@ final class MainAppViewModel: ObservableObject {
     func loadLocation(byName: String) async throws {
         // Sets loading state, then attempts to load data for the given place name.
         isLoading = true
-        // 1. Checks if the place is already in `visited` and, if so, loads all data for the existing `Place` object, updates its `lastUsedAt`, and saves the context.
-        defer{ isLoading = false }
+        defer { isLoading = false }
         
-        let(placeName,lat,lon) = try await locationManager.geocodeAddress(byName)
+        // 1. Checks if the place is already in `visited` and, if so, loads all data for the existing `Place` object, updates its `lastUsedAt`, and saves the context.
+        if let exists = visited.first(where: {
+            $0.name.localizedCaseInsensitiveContains(byName)
+        }) {
+            try await loadAll(for: exists)
+            return
+        }
         // 2. Otherwise, geocodes the fresh place name using `locationManager`.
+        let (placeName, lat, lon) = try await locationManager.geocodeAddress(
+            byName
+        )
         
         // 3. Fetches weather data using `weatherService` as a fail-fast check.
-        let weatherData = try await weatherService.fetchWeather(lat: lat, lon: lon)
+        let weatherData = try await weatherService.fetchWeather(
+            lat: lat,
+            lon: lon
+        )
         // 4. Finds Points of Interest (POIs) using `locationManager`, converts them to `AnnotationModel`s, and associates them with the new `Place`.
         // 5. Inserts the new `Place` into the `visited` array and saves the context.
         let newPlace = Place(name: placeName, latitude: lat, longitude: lon)
         context.insert(newPlace)
         
-        do{
+        do {
             try context.save()
-            visited.append(newPlace)
-        }catch{
+            // Insert at the top of the UI list
+            withAnimation {
+                visited.append(newPlace)
+            }
+        } catch {
             print("Error: \(error)")
         }
         
         // 6. Updates UI by setting `pois`, `activePlaceName`, and focusing the map.
         self.currentWeather = weatherData.current.weather.first
-        self.forecast = weatherData.daily/*.flatMap{ $0.weather }*/
+        self.forecast = weatherData.daily /*.flatMap{ $0.weather }*/
         self.activePlaceName = placeName
+        self.pois = try await locationManager.findPOIs(lat: lat, lon: lon)
+        
         // 7. If any step fails, logs the error and reverts to the default location with an alert.
+        let coorditates = CLLocationCoordinate2D(latitude: lat, longitude: lon)
+        focus(on: coorditates)
     }
     
-    func loadLocation(fromPlace place: Place) async{
+    func loadLocation(fromPlace place: Place) async {
         // Sets loading state, then attempts to load all data for an existing `Place` object.
+        isLoading = true
+        defer { isLoading = false }
+        
         // Updates the place's `lastUsedAt` and saves the context upon success.
-        // Catches and sets `appError` for any failure during the load process.
+        do {
+            try await loadAll(for: place)
+        } catch {
+            // Catches and sets `appError` for any failure during the load process.
+            print("Error: \(error)")
+            appError = .networkError(error)
+        }
     }
     
     private func revertToDefaultWithAlert(message: String) async {
@@ -138,6 +166,15 @@ final class MainAppViewModel: ObservableObject {
     
     func focus(on coordinate: CLLocationCoordinate2D, zoom: Double = 0.02) {
         // Animates the map region to center on the given coordinate with a specified zoom level (span).
+        withAnimation {
+            self.mapRegion = MKCoordinateRegion(
+                center: coordinate,
+                span: MKCoordinateSpan(
+                    latitudeDelta: zoom,
+                    longitudeDelta: zoom
+                )
+            )
+        }
     }
     
     private func loadAll(for place: Place) async throws {
@@ -148,26 +185,53 @@ final class MainAppViewModel: ObservableObject {
         place.lastUsedAt = Date()
         try? context.save()
         
-        // Update UI to show the last entry first
+        // Always refreshes weather data from the API.
+        let weatherData = try await weatherService.fetchWeather(
+            lat: place.latitude,
+            lon: place.longitude
+        )
+        self.currentWeather = weatherData.current.weather.first
+        self.forecast = weatherData.daily
+        self.pois = try await locationManager.findPOIs(
+            lat: place.latitude,
+            lon: place.longitude
+        )
+        // Focus Map
+        let coordinate = CLLocationCoordinate2D(
+            latitude: place.latitude,
+            longitude: place.longitude
+        )
+        
+        // Checks if the `Place` object has existing annotations (POIs).
+        
+        // If annotations are empty, fetches new POIs via `MKLocalSearch`, converts them to `AnnotationModel`s, adds them to the `Place`, saves the context, and sets `self.pois`.
+        
+        // If annotations exist, uses the cached list for `self.pois`.
+        
+        // Calls `focus(on:zoom:)` to update the map view.
+        focus(on: coordinate)
+        
+        // Ensures the place is at the top of the `visited` list (if not already).
         if let indexUpdate = visited.firstIndex(of: place), indexUpdate != 0 {
-            visited.remove(at: indexUpdate)
-            visited.insert(place, at: 0)
+            withAnimation {
+                visited.remove(at: indexUpdate)
+                visited.insert(place, at: 0)
+            }
         }
         
-        // Always refreshes weather data from the API.
-        let weatherData = try await weatherService.fetchWeather(lat: place.latitude, lon: place.longitude)
-        self.currentWeather = weatherData.current.weather.first
-
-        // Checks if the `Place` object has existing annotations (POIs).
-        // If annotations are empty, fetches new POIs via `MKLocalSearch`, converts them to `AnnotationModel`s, adds them to the `Place`, saves the context, and sets `self.pois`.
-        // If annotations exist, uses the cached list for `self.pois`.
-        // Calls `focus(on:zoom:)` to update the map view.
-        // Ensures the place is at the top of the `visited` list (if not already).
     }
     
     func delete(place: Place) {
         // Deletes the given `Place` object from the ModelContext and removes it from the `visited` array.
+        context.delete(place)
+        
         // Attempts to save the context.
+        if let index = visited.firstIndex(of: place) {
+            withAnimation {
+                visited.remove(at: index)
+            }
+        }
+        try? context.save()
     }
     
 }
