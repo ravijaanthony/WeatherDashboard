@@ -223,15 +223,19 @@ final class MainAppViewModel: ObservableObject {
     
     func delete(place: Place) {
         // Deletes the given `Place` object from the ModelContext and removes it from the `visited` array.
-        context.delete(place)
         
         // Attempts to save the context.
         if let index = visited.firstIndex(of: place) {
-            withAnimation {
-                visited.remove(at: index)
-            }
+            visited.remove(at: index)
         }
-        try? context.save()
+        
+        context.delete(place)
+        
+        do{
+            try context.save()
+        }catch{
+            print("Error deleting: \(error.localizedDescription)")
+        }
     }
     
 }
