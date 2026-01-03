@@ -21,16 +21,18 @@ struct VisitedPlacesView: View {
     var body: some View {
         ZStack{
             LinearGradient(
-                colors: [.blue, .purple],
-                startPoint: .top,
-                endPoint: .bottom
+                colors: [.blue.opacity(0.5), .purple.opacity(0.2)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
             )
             .ignoresSafeArea()
             
             VStack(alignment: .leading) {
-                Text("Visited Places")
-                    .font(.largeTitle)
-                    .bold()
+                Text("Visited Places 📍")
+                    .font(.system(size: 34, weight: .bold))
+                    .foregroundStyle(.primary)
+                    .padding(.top, 20)
+                    .padding(.horizontal)
                 
                 List{
                     ForEach(vm.visited,id:\.self){ visitedPlaces in
@@ -66,15 +68,11 @@ struct VisitedPlacesView: View {
                         }
                     }
                 }
-                //                        Spacer()
-                //                        Image("places")
-                //                            .resizable()
                 .scrollContentBackground(.hidden)
                 Spacer()
-                
             }
         }
-        .frame(height: 600)
+        .frame(height: 700)
         
         // Confirmation alert
         .alert("Location Loaded!",isPresented: $confirmationAlert) {

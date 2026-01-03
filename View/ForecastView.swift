@@ -67,7 +67,7 @@ struct ForecastView: View {
     private var chartData: [TempData] {
         vm.forecast.flatMap { day in
             let date = Date(timeIntervalSince1970: TimeInterval(day.dt))
-          return  [
+            return  [
                 TempData(
                     time: date,
                     type: "High",
@@ -80,47 +80,58 @@ struct ForecastView: View {
                     value: day.temp.min,
                     category: .from(tempC: day.temp.min)
                 )
-                // TODO: add a "Low" entry or other data points if needed
             ]
         }
     }
     
     var body: some View {
-        VStack(alignment: .leading) {
-            // MARK: - Header Text
-            //            Text("Image shows the information to be presented in this view")
-            //                .font(.headline)
-            //                .multilineTextAlignment(.center)
-            //                .padding(.top)
-            //
-            //            Spacer()
+        ZStack{
+            LinearGradient(
+                colors: [.blue.opacity(0.5), .purple.opacity(0.2)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .ignoresSafeArea()
             
-            // MARK: - Placeholder Image
-            // Replace "forecast" with the name of your image asset.
-            // You can add your actual design or a wireframe image in Assets.xcassets.
-            //            Image("forecast")
-            //                .resizable()
-            //                .scaledToFit()
-            //                .frame(maxWidth: .infinity)
-            //                .cornerRadius(12)
-            //                .shadow(radius: 5)
-            //                .padding()
-            
-            Text("\(vm.forecast.capacity) Day Forecast - \(vm.activePlaceName)")
-                .font(.headline)
-            Text("Daily Highs and Lows (°C)")
-                .font(.subheadline)
-            
-            
-            if vm.forecast.isEmpty {
-                Text("No forecast data available.")
-            }  else{
-                ScrollView{
-                    VStack(){
+            VStack() {
+                // MARK: - Header Text
+                //            Text("Image shows the information to be presented in this view")
+                //                .font(.headline)
+                //                .multilineTextAlignment(.center)
+                //                .padding(.top)
+                //
+                //            Spacer()
+                
+                // MARK: - Placeholder Image
+                // Replace "forecast" with the name of your image asset.
+                // You can add your actual design or a wireframe image in Assets.xcassets.
+                //            Image("forecast")
+                //                .resizable()
+                //                .scaledToFit()
+                //                .frame(maxWidth: .infinity)
+                //                .cornerRadius(12)
+                //                .shadow(radius: 5)
+                //                .padding()
+                
+                
+                if vm.forecast.isEmpty {
+                    Text("No forecast data available.")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                    Spacer()
+                    
+                }  else{
+                    VStack(alignment: .leading){
+                        Text("\(vm.forecast.capacity) Day Forecast - \(vm.activePlaceName)")
+                            .font(.title2)
+                            .bold()
+                        
+                        Text("Daily Highs and Lows (°C)")
+                            .font(.subheadline)
+                        
                         Chart(chartData){data in
                             BarMark(x: .value("Day", data.time,unit:.weekday),
                                     y: .value("Temperature", data.value)
-                                    
                             )
                             .position(by: .value("Type", data.type))
                             .foregroundStyle(by: .value("Type", data.type))
@@ -131,6 +142,7 @@ struct ForecastView: View {
                             "Low":Color.blue,
                             "High":Color.orange
                         ])
+                        .chartLegend(.hidden)
                         .chartYAxis{AxisMarks(position: .trailing)}
                         .chartXAxis {
                             AxisMarks(values: .stride(by: .day)){value in
@@ -139,62 +151,56 @@ struct ForecastView: View {
                             }
                         }
                         .frame(height: 200)
+                        
+                        Text("Detailed Daily Summary")
+                            .font(.headline)
                     }
                     .padding()
+                    .background(.ultraThinMaterial) // Gives the glass/card effect
+                    VStack{}.padding()
                     
-                    VStack( spacing: 16){
-                        ForEach(vm.forecast,id: \.dt){day in
-                            
-                            HStack{
-                                VStack(alignment: .leading){
-                                    
-                                    let dateTime = DateFormatterUtils.formattedDateWithWeekdayAndDay(from: TimeInterval(day.dt))
-                                    
-                                    Text(dateTime)
-                                        .bold()
-                                        .font(.title3)
-                                    
-//                                    let dateByWeek = dateTime.split(separator: " ")
-//                                    Text("\(dateByWeek[0])")
-                                    
-                                    HStack{
-                                        let lowTemp = Int(day.temp.min)
-                                        let highTemp = Int(day.temp.max)
+                    ScrollView{
+                        VStack( spacing: 12){
+                            ForEach(vm.forecast,id: \.dt){day in
+                                let weatherAdvice = WeatherAdviceCategory.from(
+                                    temp: day.temp.max,
+                                    description: ""
+                                )
+                                
+                                HStack{
+                                    VStack(alignment: .leading,spacing: 4){
+                                        let dateTime = DateFormatterUtils.formattedDateWithWeekdayAndDay(from: TimeInterval(day.dt))
                                         
-                                        Text("Low: \(lowTemp)°C")
-                                            .font(.callout)
+                                        Text(dateTime)
+                                            .bold()
+                                            .font(.title3)
+                                        HStack{
+                                            Text(weatherAdvice.adviceText)
+                                        }
                                         
-                                        Text("High: \(highTemp)°C")
-                                            .font(.callout)
-                                        
-                                        //chartData.insert(TempData(time: <#T##Date#>, type: <#T##String#>, value: <#T##Double#>, category: <#T##TempCategory#>), at: 0)
+                                        HStack{
+                                            let lowTemp = Int(day.temp.min)
+                                            let highTemp = Int(day.temp.max)
+                                            
+                                            Text("Low: \(lowTemp)°C")
+                                            Text("High: \(highTemp)°C")
+                                        }
+                                        .font(.caption)
                                     }
                                 }
                             }
-                            
                         }
-                        
-                        
-                        //Text(vm.forecast)
-                        //Text(vm.currentWeather!.description)
+                        .frame(maxWidth: .infinity, alignment:.center)
+                        .background(.ultraThinMaterial) // Gives the glass/card effect
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
                     }
-                    .frame(maxWidth: .infinity,alignment:.leading)
-                    
                 }
+                Spacer()
             }
-            Spacer()
+            .frame(height: 700)
+            .padding()
+            .navigationTitle("Forecast")
         }
-        .frame(height: 600)
-        .background(
-            LinearGradient(
-                gradient: Gradient(colors: [.indigo.opacity(0.1), .blue.opacity(0.05)]),
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 20))
-        .padding()
-        .navigationTitle("Forecast")
     }
 }
 
