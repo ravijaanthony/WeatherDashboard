@@ -21,7 +21,6 @@ struct MapView: View {
     
     // cameraDistance 0.5Km (500m)
     @State private var cameraDistance: CLLocationDistance = 500
-    @State private var selectedPOI: AnnotationModel?
     
     // MARK:  add other necessary variables
     var body: some View {
@@ -36,7 +35,7 @@ struct MapView: View {
                                 latitude: poi.latitude,
                                 longitude: poi.longitude
                             ),
-                            anchor: .bottom) {
+                            anchor: .center) {
                                 Image(systemName: "mappin.circle.fill")
                                     .resizable()
                                     .aspectRatio(contentMode: .fit)
@@ -49,8 +48,9 @@ struct MapView: View {
                                             toGoogle(query: poi.name)
                                         }
                                     }
+                                // zoom out 500m function
                                     .onTapGesture {
-                                        selectedPOI = poi
+                                        zoomFunc(poi: poi)
                                     }
                             }
                     }
@@ -72,7 +72,7 @@ struct MapView: View {
                     cameraPos()
                 }
             }
-            .frame(height:500)
+            .frame(height:400)
             
             HStack{
                 Text("Top \(vm.pois.count) Tourist Attractions in \(vm.activePlaceName)")
@@ -97,15 +97,19 @@ struct MapView: View {
                         
                         Text(v.name)
                     }
+                    // zoom to location on tap
+                    .onTapGesture {
+                        centerPOI(poi: v)
+                    }
                 }
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
-                //            Image("map")
-                //                .resizable()
+                //Image("map")
+                // .resizable()
             }
-            .frame(height: 500)
+            .frame(height: 300)
         }
-        .frame(height: 600)
+        .frame(height: 800)
     }
     
     // open in a web page
@@ -161,6 +165,37 @@ struct MapView: View {
         )
         
         return MKCoordinateRegion(center: center, span: span)
+    }
+    
+    func zoomFunc(poi:AnnotationModel){
+        let coord = CLLocationCoordinate2D(
+            latitude: poi.latitude,
+            longitude: poi.longitude
+        )
+        
+        withAnimation{
+            cameraPosition = .region(MKCoordinateRegion(
+                center: coord,
+                latitudinalMeters: 500,
+                longitudinalMeters: 500
+            ))
+        }
+    }
+    
+    func centerPOI(poi:AnnotationModel){
+        let coord = CLLocationCoordinate2D(
+            latitude: poi.latitude,
+            longitude: poi.longitude
+        )
+        
+        withAnimation{
+            cameraPosition = .region(MKCoordinateRegion(
+                center: coord,
+                span: MKCoordinateSpan(
+                    latitudeDelta: 0.01,
+                    longitudeDelta: 0.01)
+            ))
+        }
     }
 }
 
