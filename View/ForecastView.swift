@@ -87,7 +87,10 @@ struct ForecastView: View {
     var body: some View {
         ZStack{
             LinearGradient(
-                colors: [.blue.opacity(0.5), .purple.opacity(0.2)],
+                colors: [
+                    .blue.opacity(0.5),
+                    .purple.opacity(0.2)
+                ],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
@@ -169,7 +172,7 @@ struct ForecastView: View {
                                 
                                 HStack{
                                     VStack(alignment: .leading,spacing: 4){
-                                        let dateTime = DateFormatterUtils.formattedDateWithWeekdayAndDay(from: TimeInterval(day.dt))
+                                        let dateTime = DateFormatterUtils.formattedDate(from: day.dt,format: "EEEE, MMM d")
                                         
                                         Text(dateTime)
                                             .bold()
@@ -184,6 +187,7 @@ struct ForecastView: View {
                                             
                                             Text("Low: \(lowTemp)°C")
                                             Text("High: \(highTemp)°C")
+                                            
                                         }
                                         .font(.caption)
                                     }

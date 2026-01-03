@@ -12,7 +12,7 @@ import SwiftUI
 @MainActor
 final class MainAppViewModel: ObservableObject {
     @Published var query = ""
-    @Published var currentWeather: Weather?
+    @Published var currentWeather: Current?
     @Published var forecast: [Daily] = []
     @Published var pois: [AnnotationModel] = []
     @Published var mapRegion = MKCoordinateRegion()
@@ -135,7 +135,7 @@ final class MainAppViewModel: ObservableObject {
         }
         
         // 6. Updates UI by setting `pois`, `activePlaceName`, and focusing the map.
-        self.currentWeather = weatherData.current.weather.first
+        self.currentWeather = weatherData.current
         self.forecast = weatherData.daily /*.flatMap{ $0.weather }*/
         self.activePlaceName = placeName
         self.pois = try await locationManager.findPOIs(lat: lat, lon: lon)
@@ -190,7 +190,7 @@ final class MainAppViewModel: ObservableObject {
             lat: place.latitude,
             lon: place.longitude
         )
-        self.currentWeather = weatherData.current.weather.first
+        self.currentWeather = weatherData.current
         self.forecast = weatherData.daily
         self.pois = try await locationManager.findPOIs(
             lat: place.latitude,

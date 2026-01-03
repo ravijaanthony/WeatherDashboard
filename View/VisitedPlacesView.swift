@@ -21,7 +21,10 @@ struct VisitedPlacesView: View {
     var body: some View {
         ZStack{
             LinearGradient(
-                colors: [.blue.opacity(0.5), .purple.opacity(0.2)],
+                colors: [
+                    .blue.opacity(0.5),
+                    .purple.opacity(0.2)
+                ],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
@@ -47,7 +50,11 @@ struct VisitedPlacesView: View {
                                     Text("Lon: \(visitedPlaces.longitude)")
                                 }
                                 HStack{
-                                    Text("\(visitedPlaces.lastUsedAt)")
+                                    let date = DateFormatterUtils.formattedDate(
+                                        from: Int(visitedPlaces.lastUsedAt.timeIntervalSince1970),
+                                        format: "d MMM yyyy 'at' HH:mm:ss zzz")
+                                    
+                                    Text("\(date)")
                                 }
                             }
                         }
