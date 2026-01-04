@@ -195,7 +195,7 @@ This project is available for educational and personal use. Please check with th
 
 - **OpenWeatherMap** for providing the weather API
 - **Apple** for SwiftUI, SwiftData, and MapKit frameworks
-- Created by **Girish Lukka** (October 2025)
+- Created by **girish lukka** (18/10/2025)
 - Maintained by the community
 
 ## 📧 Contact
