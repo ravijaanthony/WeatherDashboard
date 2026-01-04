@@ -74,10 +74,11 @@ cd WeatherDashboard
 ```
 
 2. Open the project in Xcode:
-```bash
-open WeatherDashboard.xcodeproj
-```
-*(Note: The .xcodeproj file is gitignored, so you may need to create it from the source files)*
+   - Open Xcode
+   - Select "Open a project or file"
+   - Navigate to the WeatherDashboard directory
+   - Select any .swift file to open the project
+   - Xcode will automatically create the necessary project structure
 
 3. Configure your API key:
    - Sign up for a free API key at [OpenWeatherMap](https://openweathermap.org/api)
@@ -86,6 +87,7 @@ open WeatherDashboard.xcodeproj
    ```swift
    private let apiKey = "YOUR_API_KEY_HERE"
    ```
+   - **Important:** Never commit your API key to version control. Consider using environment variables or a gitignored configuration file for production use.
 
 4. Build and run the project:
    - Select your target device or simulator
@@ -195,7 +197,7 @@ This project is available for educational and personal use. Please check with th
 
 - **OpenWeatherMap** for providing the weather API
 - **Apple** for SwiftUI, SwiftData, and MapKit frameworks
-- Created by **girish lukka** (18/10/2025)
+- Created by **girish lukka** (October 18, 2025)
 - Maintained by the community
 
 ## 📧 Contact
